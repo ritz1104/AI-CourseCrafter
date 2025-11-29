@@ -4,14 +4,18 @@
   "description": "AI-powered course generation application that creates personalized learning roadmaps",
   "main": "server/index.js",
   "scripts": {
-    "start": "concurrently \"npm run server\" \"npm run client:dev\"",
+    "start": "cd server && npm install && node index.js",
     "server": "cd server && npm start",
     "client": "cd client && npm run dev",
     "client:dev": "cd client && npm run dev",
     "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
     "server:dev": "cd server && npm run dev",
-    "build": "cd client && npm run build",
-    "install-deps": "npm install && cd server && npm install && cd ../client && npm install"
+    "build": "cd client && npm install && npm run build",
+    "install-deps": "npm install && cd server && npm install && cd ../client && npm install",
+    "render-build": "cd server && npm install"
+  },
+  "engines": {
+    "node": ">=18.0.0"
   },
   "keywords": [
     "ai",
@@ -20,7 +24,7 @@
     "learning",
     "roadmap"
   ],
-  "author": "",
+  "author": "ritz1104",
   "license": "MIT",
   "devDependencies": {
     "autoprefixer": "^10.4.22",
@@ -31,6 +35,16 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.1.17",
     "lucide-react": "^0.554.0",
-    "react-router-dom": "^7.9.6"
+    "react-router-dom": "^7.9.6",
+    "@google/generative-ai": "^0.2.1",
+    "axios": "^1.13.2",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.18.2",
+    "express-validator": "^7.0.1",
+    "jsonwebtoken": "^9.0.2",
+    "marked": "^9.1.6",
+    "mongoose": "^8.0.3"
   }
 }

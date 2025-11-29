@@ -1,0 +1,33 @@
+services:
+  # Backend API Service
+  - type: web
+    name: ai-coursecrafter-api
+    env: node
+    region: oregon
+    plan: free
+    buildCommand: npm run render-build
+    startCommand: cd server && node index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false # Set this manually in Render dashboard
+      - key: MONGODB_URI
+        sync: false # Set this manually or use Render's MongoDB add-on
+
+  # Frontend Client Service  
+  - type: web
+    name: ai-coursecrafter-client
+    env: static
+    region: oregon
+    plan: free
+    buildCommand: cd client && npm install && npm run build
+    staticPublishPath: client/dist
+    envVars:
+      - key: VITE_API_BASE_URL
+        value: https://ai-coursecrafter-api.onrender.com/api

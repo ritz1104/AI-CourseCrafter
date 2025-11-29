@@ -12,7 +12,9 @@ connectDB();
 
 // Middleware
 app.use(cors({
-    origin: process.env.CORS_ORIGIN || 'http://localhost:5174',
+    origin: process.env.NODE_ENV === 'production' 
+        ? [process.env.CORS_ORIGIN, process.env.CLIENT_URL, 'https://ai-coursecrafter-client.onrender.com']
+        : ['http://localhost:5173', 'http://localhost:5174'],
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true
@@ -109,8 +111,9 @@ app.use((error, req, res, next) => {
 });
 
 // Start server
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`🚀 AI CourseCrafter API is running on port ${PORT}`);
     console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
-    console.log(`🌐 CORS enabled for: ${process.env.CORS_ORIGIN || 'http://localhost:5174'}`);
+    console.log(`🌐 CORS enabled for: ${process.env.NODE_ENV === 'production' ? 'production origins' : 'localhost'}`);
+    console.log(`💾 Database: ${mongoose.connection.readyState === 1 ? 'Connected' : 'Development Mode'}`);
 });
