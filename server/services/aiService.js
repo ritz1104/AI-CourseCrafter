@@ -1,0 +1,500 @@
+const { GoogleGenerativeAI } = require('@google/generative-ai');
+
+class AIService {
+  constructor() {
+    this.genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
+    this.model = process.env.AI_MODEL || 'gemini-pro';
+    this.maxTokens = parseInt(process.env.AI_MAX_TOKENS) || 4000;
+  }
+
+  async generateCourse(userInput) {
+    const { title, description, goal, skillLevel, duration, dailyTime, techStack } = userInput;
+
+    try {
+      const prompt = this.buildCoursePrompt(userInput);
+      
+      const model = this.genAI.getGenerativeModel({ model: "gemini-pro" });
+      
+      const fullPrompt = `You are an expert course creator and educator. Generate comprehensive, practical learning courses with detailed weekly breakdowns, specific lessons, and free resources.\n\n${prompt}`;
+      
+      const result = await model.generateContent(fullPrompt);
+      const response = await result.response;
+      const aiResponse = response.text();
+      return this.parseCourseResponse(aiResponse, userInput);
+    } catch (error) {
+      console.error('AI course generation error:', error);
+      // Fallback to template-based generation
+      return this.fallbackCourseGeneration(userInput);
+    }
+  }
+
+  buildCoursePrompt(userInput) {
+    const { title, description, goal, skillLevel, duration, dailyTime, techStack } = userInput;
+
+    return `
+Create a comprehensive learning course with the following specifications:
+
+Course Details:
+- Title: ${title}
+- Description: ${description}
+- Goal: ${goal}
+- Skill Level: ${skillLevel}
+- Duration: ${duration} weeks
+- Daily Time Commitment: ${dailyTime} hours
+- Tech Stack: ${techStack.join(', ') || 'Not specified'}
+
+Please generate a JSON structure with the following format:
+{
+  "title": "${title}",
+  "description": "${description}",
+  "goal": "${goal}",
+  "skillLevel": "${skillLevel}",
+  "duration": ${duration},
+  "dailyTime": ${dailyTime},
+  "techStack": [${techStack.map(t => `"${t}"`).join(', ')}],
+  "estimatedTotalHours": <calculated_hours>,
+  "weeks": [
+    {
+      "weekNumber": 1,
+      "title": "Week 1 Title",
+      "description": "What students will learn this week",
+      "objectives": ["Learning objective 1", "Learning objective 2"],
+      "lessons": [
+        {
+          "title": "Lesson Title",
+          "description": "Lesson description",
+          "content": "Detailed lesson content with explanations",
+          "duration": <minutes>,
+          "difficulty": "${skillLevel}",
+          "resources": [
+            {
+              "title": "Resource Title",
+              "url": "https://free-resource-url.com",
+              "type": "article|video|tutorial|documentation",
+              "estimatedTime": <minutes>
+            }
+          ],
+          "exercises": [
+            {
+              "title": "Exercise Title",
+              "description": "What to build/practice",
+              "difficulty": "${skillLevel}",
+              "estimatedTime": <minutes>
+            }
+          ]
+        }
+      ],
+      "project": {
+        "title": "Weekly Project",
+        "description": "Hands-on project to apply learned concepts",
+        "requirements": ["Requirement 1", "Requirement 2"],
+        "estimatedTime": <hours>
+      }
+    }
+  ],
+  "finalProject": {
+    "title": "Capstone Project",
+    "description": "Final project combining all course concepts",
+    "requirements": ["Requirement 1", "Requirement 2"],
+    "milestones": ["Milestone 1", "Milestone 2"],
+    "estimatedTime": <hours>
+  }
+}
+
+Requirements:
+1. Create ${duration} weeks of content
+2. Each week should have 3-5 lessons appropriate for ${skillLevel} level
+3. Focus on practical, hands-on learning
+4. Include only FREE resources (articles, tutorials, documentation, free courses)
+5. Progress from basic concepts to advanced applications
+6. Include weekly projects and a final capstone project
+7. Ensure content is suitable for ${dailyTime} hours of daily study
+8. Make it relevant to the specified goal: ${goal}
+
+Return ONLY the JSON structure, no additional text or formatting.
+`;
+  }
+
+  parseCourseResponse(aiResponse, userInput) {
+    try {
+      // Clean the response to extract JSON
+      const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error('No valid JSON found in AI response');
+      }
+
+      const courseData = JSON.parse(jsonMatch[0]);
+      
+      // Validate and enhance the course data
+      return this.validateAndEnhanceCourse(courseData, userInput);
+    } catch (error) {
+      console.error('Error parsing AI response:', error);
+      return this.fallbackCourseGeneration(userInput);
+    }
+  }
+
+  validateAndEnhanceCourse(courseData, userInput) {
+    // Ensure required fields
+    courseData.title = courseData.title || userInput.title;
+    courseData.description = courseData.description || userInput.description;
+    courseData.goal = courseData.goal || userInput.goal;
+    courseData.skillLevel = courseData.skillLevel || userInput.skillLevel;
+    courseData.duration = courseData.duration || userInput.duration;
+    courseData.dailyTime = courseData.dailyTime || userInput.dailyTime;
+    courseData.techStack = courseData.techStack || userInput.techStack || [];
+
+    // Calculate estimated total hours if not provided
+    if (!courseData.estimatedTotalHours) {
+      courseData.estimatedTotalHours = courseData.duration * 7 * courseData.dailyTime;
+    }
+
+    // Ensure weeks array exists and has correct structure
+    if (!courseData.weeks || !Array.isArray(courseData.weeks)) {
+      courseData.weeks = [];
+    }
+
+    // Validate each week
+    courseData.weeks = courseData.weeks.map((week, index) => {
+      return {
+        weekNumber: week.weekNumber || index + 1,
+        title: week.title || `Week ${index + 1}`,
+        description: week.description || `Learning objectives for week ${index + 1}`,
+        objectives: week.objectives || [],
+        lessons: this.validateLessons(week.lessons || []),
+        project: week.project || {
+          title: `Week ${index + 1} Project`,
+          description: 'Apply the concepts learned this week',
+          requirements: [],
+          estimatedTime: courseData.dailyTime * 2
+        },
+        estimatedHours: week.estimatedHours || courseData.dailyTime * 7 // Calculate based on daily time
+      };
+    });
+
+    // Ensure final project exists
+    if (!courseData.finalProject) {
+      courseData.finalProject = {
+        title: 'Final Capstone Project',
+        description: 'Comprehensive project combining all course concepts',
+        requirements: [],
+        milestones: [],
+        estimatedTime: courseData.dailyTime * 10
+      };
+    }
+
+    return courseData;
+  }
+
+  validateLessons(lessons) {
+    if (!Array.isArray(lessons)) return [];
+
+    return lessons.map((lesson, index) => ({
+      title: lesson.title || 'Lesson',
+      description: lesson.description || 'Lesson description',
+      content: lesson.content || 'Lesson content will be provided',
+      duration: Math.min(lesson.duration || 60, 480), // Cap at 480 minutes (8 hours)
+      difficulty: lesson.difficulty || 'beginner',
+      resources: this.validateResources(lesson.resources || []),
+      exercises: this.validateExercises(lesson.exercises || []),
+      order: lesson.order || index + 1
+    }));
+  }
+
+  validateResources(resources) {
+    if (!Array.isArray(resources)) return [];
+
+    const validResourceTypes = ['article', 'video', 'documentation', 'tutorial', 'book'];
+
+    return resources.map(resource => {
+      let resourceType = resource.type || 'article';
+      
+      // Map common AI-generated types to valid enum values
+      const typeMapping = {
+        'free_course': 'tutorial',
+        'course': 'tutorial',
+        'online_course': 'tutorial',
+        'youtube': 'video',
+        'youtube_video': 'video',
+        'website': 'article',
+        'blog': 'article',
+        'guide': 'tutorial',
+        'docs': 'documentation',
+        'reference': 'documentation'
+      };
+      
+      if (typeMapping[resourceType]) {
+        resourceType = typeMapping[resourceType];
+      } else if (!validResourceTypes.includes(resourceType)) {
+        resourceType = 'article'; // Default fallback
+      }
+
+      return {
+        title: resource.title || 'Learning Resource',
+        url: resource.url || '#',
+        type: resourceType,
+        estimatedTime: resource.estimatedTime || 30
+      };
+    });
+  }
+
+  validateExercises(exercises) {
+    if (!Array.isArray(exercises)) return [];
+
+    return exercises.map(exercise => ({
+      title: exercise.title || 'Practice Exercise',
+      description: exercise.description || 'Practice what you learned',
+      difficulty: exercise.difficulty || 'beginner',
+      estimatedTime: exercise.estimatedTime || 45
+    }));
+  }
+
+  fallbackCourseGeneration(userInput) {
+    // Use the existing template-based generation as fallback
+    const courseGenerator = require('../courseGenerator');
+    return courseGenerator.generateCourse(userInput);
+  }
+
+  async generateLessonContent(lessonTitle, weekContext, skillLevel) {
+    try {
+      const prompt = `
+Generate detailed lesson content for: "${lessonTitle}"
+
+Context:
+- Week: ${weekContext}
+- Skill Level: ${skillLevel}
+
+Create a comprehensive lesson with:
+1. Introduction and learning objectives
+2. Core concepts explanation
+3. Step-by-step instructions
+4. Code examples (if applicable)
+5. Common pitfalls and how to avoid them
+6. Summary and key takeaways
+
+Format as markdown with clear sections. Keep it practical and hands-on.
+`;
+
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      
+      const fullPrompt = `You are an expert programming instructor. Create detailed, practical lesson content.\n\n${prompt}`;
+      
+      const result = await model.generateContent(fullPrompt);
+      const response = await result.response;
+      return response.text();
+    } catch (error) {
+      console.error('Error generating lesson content:', error);
+      return `# ${lessonTitle}\n\nLesson content will be generated based on your learning objectives.`;
+    }
+  }
+
+  async generateProjectIdea(weekObjectives, skillLevel, techStack) {
+    try {
+      const prompt = `
+Generate a hands-on project idea based on:
+
+Week Objectives: ${weekObjectives.join(', ')}
+Skill Level: ${skillLevel}
+Tech Stack: ${techStack.join(', ')}
+
+Create a project that:
+1. Applies the week's concepts
+2. Is appropriate for ${skillLevel} level
+3. Can be completed in 2-4 hours
+4. Uses the specified tech stack
+5. Has clear requirements and deliverables
+
+Format as JSON:
+{
+  "title": "Project Title",
+  "description": "What the project is about",
+  "requirements": ["Requirement 1", "Requirement 2"],
+  "steps": ["Step 1", "Step 2"],
+  "estimatedTime": <hours>
+}
+`;
+
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      
+      const fullPrompt = `You are a project designer for coding bootcamps. Create practical, achievable projects.\n\n${prompt}`;
+      
+      const result = await model.generateContent(fullPrompt);
+      const response = await result.response;
+      const responseText = response.text();
+      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+      
+      if (jsonMatch) {
+        return JSON.parse(jsonMatch[0]);
+      }
+      
+      throw new Error('Invalid project response format');
+    } catch (error) {
+      console.error('Error generating project idea:', error);
+      return {
+        title: 'Weekly Project',
+        description: 'Apply the concepts you learned this week',
+        requirements: ['Use the technologies covered', 'Implement core concepts'],
+        steps: ['Plan your approach', 'Build the project', 'Test and refine'],
+        estimatedTime: 3
+      };
+    }
+  }
+
+  async generateStudyPlan(course, preferences) {
+    try {
+      const prompt = `
+Generate a personalized study plan for the following course:
+
+Course: ${course.title}
+Progress: ${course.progress.progressPercentage}% complete
+Skill Level: ${course.skillLevel}
+Daily Time Available: ${preferences.schedule?.dailyHours || course.dailyTime} hours
+
+User Preferences:
+- Schedule: ${JSON.stringify(preferences.schedule || {})}
+- Learning Goals: ${JSON.stringify(preferences.goals || [])}
+- Preferences: ${JSON.stringify(preferences.preferences || {})}
+
+Create a personalized study plan with:
+1. Weekly schedule recommendations
+2. Priority areas based on current progress
+3. Study techniques suited for the skill level
+4. Time management suggestions
+5. Milestone checkpoints
+
+Format as JSON:
+{
+  "weeklySchedule": {},
+  "priorityAreas": [],
+  "studyTechniques": [],
+  "milestones": [],
+  "estimatedCompletion": "date"
+}
+`;
+
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      
+      const fullPrompt = `You are an expert learning coach. Create personalized, achievable study plans.\n\n${prompt}`;
+      
+      const result = await model.generateContent(fullPrompt);
+      const response = await result.response;
+      const responseText = response.text();
+      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+      
+      if (jsonMatch) {
+        return JSON.parse(jsonMatch[0]);
+      }
+      
+      throw new Error('Invalid study plan response format');
+    } catch (error) {
+      console.error('Error generating study plan:', error);
+      return {
+        weeklySchedule: {
+          monday: ['Review previous concepts', 'New lesson'],
+          tuesday: ['Hands-on practice'],
+          wednesday: ['Project work'],
+          thursday: ['New lesson', 'Exercises'],
+          friday: ['Review and practice'],
+          saturday: ['Project development'],
+          sunday: ['Rest or light review']
+        },
+        priorityAreas: ['Core concepts', 'Practical application'],
+        studyTechniques: ['Active learning', 'Project-based practice'],
+        milestones: ['Weekly assessments', 'Project completion'],
+        estimatedCompletion: 'Based on current progress'
+      };
+    }
+  }
+
+  // Generate mentor response for chat
+  async generateMentorResponse(userMessage, conversationHistory, userContext) {
+    try {
+      // Try AI first
+      const model = this.genAI.getGenerativeModel({ model: "gemini-pro" });
+      const result = await model.generateContent(this.buildMentorPrompt(userMessage, conversationHistory, userContext));
+      const response = await result.response;
+      return response.text();
+    } catch (error) {
+      console.log('AI unavailable, using intelligent fallback response');
+      // Use intelligent fallback instead of failing
+      return this.getIntelligentFallbackResponse(userMessage, userContext);
+    }
+  }
+
+  buildMentorPrompt(userMessage, conversationHistory, userContext) {
+    const historyText = conversationHistory
+      .slice(-10)
+      .map(msg => `${msg.sender === 'user' ? 'Student' : 'Mentor'}: ${msg.message}`)
+      .join('\n');
+
+    const activeCoursesText = userContext.activeCourses.length > 0 
+      ? userContext.activeCourses.map(course => 
+          `- ${course.title} (${course.techStack.join(', ')}) - ${course.progress}% complete, Week ${course.currentWeek}`
+        ).join('\n')
+      : 'No active courses';
+
+    return `You are an experienced coding mentor. Help ${userContext.name} with their programming journey.
+
+Active Courses:
+${activeCoursesText}
+
+Conversation:
+${historyText}
+
+Student: ${userMessage}
+
+Provide helpful, encouraging coding advice in 2-3 sentences.`;
+  }
+
+  // Intelligent fallback responses based on keywords and context
+  getIntelligentFallbackResponse(userMessage, userContext) {
+    const message = userMessage.toLowerCase();
+    const userName = userContext.name || 'there';
+    
+    // Keyword-based responses
+    if (message.includes('error') || message.includes('bug') || message.includes('debug')) {
+      return `Hi ${userName}! Debugging can be frustrating, but it's a crucial skill. Start by reading the error message carefully - it usually points to the exact problem. Try console.log() to trace your variables, and don't hesitate to break down your code into smaller parts to isolate the issue.`;
+    }
+    
+    if (message.includes('javascript') || message.includes('js')) {
+      return `JavaScript is a powerful language! Remember that it's dynamically typed, so always check your variable types. Use const/let instead of var, and don't forget about asynchronous programming with async/await. The browser dev tools are your best friend for JavaScript debugging.`;
+    }
+    
+    if (message.includes('react')) {
+      return `React is all about thinking in components! Remember the key principles: props flow down, events flow up, and state should be as close to where it's used as possible. Use functional components with hooks, and don't forget to handle side effects in useEffect.`;
+    }
+    
+    if (message.includes('python')) {
+      return `Python is beginner-friendly but powerful! Focus on writing readable code - Python's philosophy is that code should be easy to read. Use list comprehensions, leverage the extensive standard library, and remember that indentation matters in Python.`;
+    }
+    
+    if (message.includes('algorithm') || message.includes('data structure')) {
+      return `Algorithms and data structures are the foundation of good programming! Start with understanding Big O notation, then master arrays, linked lists, stacks, and queues. Practice with coding challenges, but focus on understanding the 'why' behind each solution.`;
+    }
+    
+    if (message.includes('learn') || message.includes('study')) {
+      return `Great attitude toward learning! The best way to learn programming is through hands-on practice. Build projects, contribute to open source, and don't be afraid to make mistakes - they're valuable learning opportunities. Consistency beats intensity every time.`;
+    }
+    
+    if (message.includes('project') || message.includes('build')) {
+      return `Building projects is the best way to solidify your learning! Start small and gradually increase complexity. Focus on solving real problems you care about - it'll keep you motivated. Don't worry about making it perfect; focus on making it work first, then improve it.`;
+    }
+    
+    // Course-specific responses
+    if (userContext.activeCourses.length > 0) {
+      const currentCourse = userContext.activeCourses[0];
+      return `Hi ${userName}! I see you're working on ${currentCourse.title}. You're ${currentCourse.progress}% through - keep up the great work! ${currentCourse.techStack.join(' and ')} are valuable skills. What specific part of the course would you like help with?`;
+    }
+    
+    // General encouraging responses
+    const generalResponses = [
+      `Hi ${userName}! I'm here to help with your coding journey. What would you like to learn or discuss today?`,
+      `Great question! Programming is all about breaking down problems into smaller, manageable pieces. What specific challenge are you facing?`,
+      `Hello! I love helping developers grow their skills. Whether it's debugging, learning new concepts, or planning your next project, I'm here to help.`,
+      `Hi there! Every expert programmer was once a beginner. What can I help you with on your learning path today?`
+    ];
+    
+    return generalResponses[Math.floor(Math.random() * generalResponses.length)];
+  }
+}
+
+module.exports = new AIService();

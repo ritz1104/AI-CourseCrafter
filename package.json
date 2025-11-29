@@ -1,0 +1,36 @@
+{
+  "name": "ai-coursecrafter",
+  "version": "1.0.0",
+  "description": "AI-powered course generation application that creates personalized learning roadmaps",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "concurrently \"npm run server\" \"npm run client:dev\"",
+    "server": "cd server && npm start",
+    "client": "cd client && npm run dev",
+    "client:dev": "cd client && npm run dev",
+    "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
+    "server:dev": "cd server && npm run dev",
+    "build": "cd client && npm run build",
+    "install-deps": "npm install && cd server && npm install && cd ../client && npm install"
+  },
+  "keywords": [
+    "ai",
+    "course",
+    "education",
+    "learning",
+    "roadmap"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "autoprefixer": "^10.4.22",
+    "concurrently": "^8.2.2",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.17"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.17",
+    "lucide-react": "^0.554.0",
+    "react-router-dom": "^7.9.6"
+  }
+}
