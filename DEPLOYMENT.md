@@ -7,7 +7,7 @@ Set these environment variables in your Render dashboard:
 ### Required Variables:
 - `NODE_ENV=production`
 - `MONGODB_URI=your_mongodb_atlas_connection_string`
-- `GOOGLE_AI_API_KEY=your_google_ai_api_key`
+- `GEMINI_API_KEY=your_google_gemini_api_key`
 - `JWT_SECRET=your_jwt_secret_key`
 
 ### Optional Variables:
@@ -21,10 +21,10 @@ Set these environment variables in your Render dashboard:
 3. Get your connection string
 4. Add it as MONGODB_URI environment variable
 
-## Google AI Setup
+## Google Gemini AI Setup
 
-1. Get your Google AI API key from Google Cloud Console
-2. Add it as GOOGLE_AI_API_KEY environment variable
+1. Get your Google Gemini AI API key from Google AI Studio
+2. Add it as GEMINI_API_KEY environment variable
 
 ## Deployment Steps
 

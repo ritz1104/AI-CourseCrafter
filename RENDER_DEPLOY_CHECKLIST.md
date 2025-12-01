@@ -42,7 +42,7 @@ Add these in the Render dashboard:
 - `NODE_ENV` = `production`
 - `JWT_SECRET` = `your-secure-random-string-here`
 - `MONGODB_URI` = `your-mongodb-atlas-connection-string`
-- `GOOGLE_AI_API_KEY` = `your-google-ai-api-key`
+- `GEMINI_API_KEY` = `your-google-gemini-api-key`
 
 **Optional:**
 - `CORS_ORIGIN` = `https://your-app-name.onrender.com`
@@ -57,11 +57,11 @@ Add these in the Render dashboard:
 7. Replace password in connection string
 8. Add to `MONGODB_URI`
 
-### 6. Google AI API Key
+### 6. Google Gemini AI API Key
 1. Visit https://aistudio.google.com/
 2. Click "Get API Key"
 3. Create new API key
-4. Copy and add to `GOOGLE_AI_API_KEY`
+4. Copy and add to `GEMINI_API_KEY`
 
 ### 7. Deploy
 - Click "Create Web Service"
