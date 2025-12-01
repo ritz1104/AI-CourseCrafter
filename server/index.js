@@ -6,15 +6,19 @@ const connectDB = require('./config/database');
 
 const app = express();
 const PORT = process.env.PORT || 5001;
+const path = require('path');
 
 // Connect to MongoDB
 connectDB();
 
 // Middleware
 app.use(cors({
-    origin: process.env.NODE_ENV === 'production' 
-        ? [process.env.CORS_ORIGIN, process.env.CLIENT_URL, 'https://ai-coursecrafter-client.onrender.com']
-        : ['http://localhost:5173', 'http://localhost:5174'],
+    origin: [
+        process.env.CORS_ORIGIN || 'http://localhost:5174', 
+        'http://localhost:5173',
+        'https://ai-coursecrafter.onrender.com',
+        process.env.FRONTEND_URL
+    ].filter(Boolean),
     methods: ['GET', 'POST', 'PUT', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true
@@ -22,6 +26,30 @@ app.use(cors({
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
+
+// Add request logging and error handling middleware
+app.use((req, res, next) => {
+  console.log(`${req.method} ${req.path}`, req.body ? `Body: ${JSON.stringify(req.body, null, 2)}` : '');
+  next();
+});
+
+// Error handling middleware for JSON parsing
+app.use((error, req, res, next) => {
+  if (error instanceof SyntaxError && error.status === 400 && 'body' in error) {
+    console.error('JSON Parse Error:', {
+      error: error.message,
+      body: error.body,
+      url: req.url,
+      method: req.method,
+      headers: req.headers
+    });
+    return res.status(400).json({ 
+      success: false,
+      error: 'Invalid JSON format in request body' 
+    });
+  }
+  next();
+});
 
 // Import routes
 const authRoutes = require('./routes/auth');
@@ -91,13 +119,24 @@ app.get('/api/health', (req, res) => {
     });
 });
 
-// 404 handler
-app.use('*', (req, res) => {
-    res.status(404).json({
-        success: false,
-        error: 'Route not found'
+// Serve static files in production
+if (process.env.NODE_ENV === 'production') {
+    // Serve static files from the React app build directory
+    app.use(express.static(path.join(__dirname, '../client/dist')));
+    
+    // Handle React routing, return all requests to React app
+    app.get('*', (req, res) => {
+        res.sendFile(path.join(__dirname, '../client/dist/index.html'));
     });
-});
+} else {
+    // 404 handler for development
+    app.use('*', (req, res) => {
+        res.status(404).json({
+            success: false,
+            error: 'Route not found'
+        });
+    });
+}
 
 // Global error handler
 app.use((error, req, res, next) => {
@@ -111,9 +150,8 @@ app.use((error, req, res, next) => {
 });
 
 // Start server
-app.listen(PORT, '0.0.0.0', () => {
+app.listen(PORT, () => {
     console.log(`🚀 AI CourseCrafter API is running on port ${PORT}`);
     console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
-    console.log(`🌐 CORS enabled for: ${process.env.NODE_ENV === 'production' ? 'production origins' : 'localhost'}`);
-    console.log(`💾 Database: ${mongoose.connection.readyState === 1 ? 'Connected' : 'Development Mode'}`);
+    console.log(`🌐 CORS enabled for: ${process.env.CORS_ORIGIN || 'http://localhost:5174'}`);
 });

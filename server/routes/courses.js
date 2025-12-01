@@ -92,7 +92,7 @@ router.post('/generate', auth, async (req, res) => {
       description,
       goal,
       skillLevel,
-      duration: parseInt(duration),
+      duration: duration, // Keep as string for parseDuration to handle
       dailyTime: parseInt(dailyTime),
       techStack: Array.isArray(techStack) ? techStack : (techStack ? techStack.split(',').map(t => t.trim()) : [])
     });
@@ -500,6 +500,39 @@ router.post('/:id/study-plan', auth, async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Failed to generate study plan'
+    });
+  }
+});
+
+// @desc    Analyze course with AI for improvements
+// @route   POST /api/courses/:id/ai-analysis
+// @access  Private
+router.post('/:id/ai-analysis', auth, async (req, res) => {
+  try {
+    const course = await Course.findOne({
+      _id: req.params.id,
+      userId: req.user._id
+    });
+
+    if (!course) {
+      return res.status(404).json({
+        success: false,
+        error: 'Course not found'
+      });
+    }
+
+    const analysis = await aiService.analyzeCourseContent(course);
+
+    res.json({
+      success: true,
+      data: analysis,
+      message: 'Course analysis completed'
+    });
+  } catch (error) {
+    console.error('Error analyzing course:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to analyze course'
     });
   }
 });

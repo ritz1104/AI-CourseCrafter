@@ -19,6 +19,12 @@ An AI-powered course generation application that creates personalized learning r
 
 ### Prerequisites
 
+- Node.js (v18+ recommended)
+- MongoDB (local installation or MongoDB Atlas)
+- Google AI API key
+
+### Development Setup
+
 - Node.js (v14 or higher)
 - npm or yarn
 
@@ -261,8 +267,51 @@ NODE_ENV=development
 3. Ensure the build script runs `npm install`
 
 ### Frontend Deployment (Vercel/Netlify)
+## 🚀 Deployment
+
+### Render Deployment (Recommended)
+
+1. **Push to GitHub**:
+   ```bash
+   git add .
+   git commit -m "Prepare for deployment"
+   git push origin main
+   ```
+
+2. **Create Render Account** and connect your GitHub repository
+
+3. **Set Build & Start Commands**:
+   - **Build Command**: `npm run render:build`
+   - **Start Command**: `npm run render:start`
+
+4. **Set Environment Variables**:
+   ```
+   NODE_ENV=production
+   MONGODB_URI=your_mongodb_atlas_connection_string
+   GOOGLE_AI_API_KEY=your_google_ai_api_key
+   JWT_SECRET=your_secure_jwt_secret
+   ```
+
+5. **Deploy** and access your app at `https://your-app-name.onrender.com`
+
+### MongoDB Atlas Setup
+
+1. Create account at [MongoDB Atlas](https://mongodb.com/atlas)
+2. Create a new cluster (free tier available)
+3. Create a database user
+4. Get connection string and add to `MONGODB_URI`
+
+### Google AI API Setup
+
+1. Visit [Google AI Studio](https://aistudio.google.com/)
+2. Generate an API key
+3. Add to `GOOGLE_AI_API_KEY` environment variable
+
+### Manual Deployment
+
+For other platforms:
 1. Build the React app: `cd client && npm run build`
-2. Deploy the `client/build` directory
+2. Deploy the `client/dist` directory with your backend
 3. Configure API base URL for production
 
 ## 🤝 Contributing

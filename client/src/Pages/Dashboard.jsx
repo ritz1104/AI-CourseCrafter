@@ -101,10 +101,10 @@ const Dashboard = () => {
   const upcomingLessons = dashboardData?.upcomingLessons || [];
 
   return (
-    <div className="p-12 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-12 lg:ml-64 max-w-7xl mx-auto">
       {/* Success Message */}
       {successMessage && (
-        <div className={`mb-6 p-4 rounded-lg border ${darkMode ? 'bg-green-500/10 border-green-500/20 text-green-400' : 'bg-green-50 border-green-200 text-green-800'}`}>
+        <div className={`mb-4 sm:mb-6 p-4 rounded-lg border ${darkMode ? 'bg-green-500/10 border-green-500/20 text-green-400' : 'bg-green-50 border-green-200 text-green-800'}`}>
           <div className="flex items-center gap-2">
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -128,7 +128,7 @@ const Dashboard = () => {
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
         <StatCard
           icon={BookIcon}
           title="Total Courses"
@@ -234,7 +234,7 @@ const Dashboard = () => {
           <h3 className="text-2xl font-bold mb-6" style={{fontFamily: 'system-ui, -apple-system'}}>
             Your Active Courses
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             {activeCourses.slice(1).map(course => (
               <CourseCard 
                 key={course.id}

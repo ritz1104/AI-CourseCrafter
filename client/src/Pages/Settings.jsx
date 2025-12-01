@@ -70,11 +70,11 @@ const Settings = () => {
 
   if (loading) {
     return (
-      <div className="p-12 max-w-4xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-12 lg:ml-64 max-w-4xl mx-auto">
         <div className="animate-pulse">
-          <div className={`h-6 w-32 rounded mb-6 ${darkMode ? 'bg-zinc-800' : 'bg-gray-200'}`}></div>
-          <div className={`h-12 w-48 rounded mb-12 ${darkMode ? 'bg-zinc-800' : 'bg-gray-200'}`}></div>
-          <div className="space-y-8">
+          <div className={`h-6 w-32 rounded mb-4 sm:mb-6 ${darkMode ? 'bg-zinc-800' : 'bg-gray-200'}`}></div>
+          <div className={`h-12 w-48 rounded mb-8 sm:mb-12 ${darkMode ? 'bg-zinc-800' : 'bg-gray-200'}`}></div>
+          <div className="space-y-6 sm:space-y-8">
             {[1, 2, 3].map(i => (
               <div key={i} className={`h-32 rounded-2xl ${darkMode ? 'bg-zinc-900' : 'bg-gray-100'}`}></div>
             ))}
@@ -85,11 +85,11 @@ const Settings = () => {
   }
 
   return (
-    <div className="p-12 max-w-4xl mx-auto">
-      <div className={`inline-block px-4 py-1 rounded-full text-xs font-medium mb-6 ${darkMode ? 'bg-zinc-900 text-zinc-400' : 'bg-black/5 text-black/60'}`}>
+    <div className="p-4 sm:p-6 lg:p-12 lg:ml-64 max-w-4xl mx-auto">
+      <div className={`inline-block px-3 sm:px-4 py-1 rounded-full text-xs font-medium mb-4 sm:mb-6 ${darkMode ? 'bg-zinc-900 text-zinc-400' : 'bg-black/5 text-black/60'}`}>
         PREFERENCES
       </div>
-      <h1 className="text-5xl font-bold mb-12 tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
+      <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-8 sm:mb-12 tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
         Settings
       </h1>
 

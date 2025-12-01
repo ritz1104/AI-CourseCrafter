@@ -31,7 +31,7 @@ const LoginPage = () => {
     }
 
     try {
-      const result = await login(email, password);
+      const result = await login({ email, password });
       if (result.success) {
         navigate('/dashboard');
       } else {
@@ -45,33 +45,33 @@ const LoginPage = () => {
   return (
     <div className="min-h-screen bg-[#F7F7F2] flex">
       {/* Left Side - Login Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 lg:p-16">
+      <div className="w-full lg:w-1/2 flex items-center justify-center p-4 sm:p-8 lg:p-16">
         <div className="w-full max-w-md">
           {/* Logo & Header */}
-          <div className="mb-12">
-            <div className="flex items-center gap-3 mb-8">
-              <div className="w-10 h-10 bg-black rounded-lg flex items-center justify-center">
-                <BrainIcon className="w-6 h-6 text-white" />
+          <div className="mb-8 sm:mb-12">
+            <div className="flex items-center gap-3 mb-6 sm:mb-8">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-black rounded-lg flex items-center justify-center">
+                <BrainIcon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <h1 className="text-2xl font-bold tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
                 AI CourseCrafter
               </h1>
             </div>
             
-            <h2 className="text-4xl font-bold mb-3 tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
+            <h2 className="text-3xl sm:text-4xl font-bold mb-3 tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
               Welcome back
             </h2>
-            <p className="text-black/60 text-lg">
+            <p className="text-black/60 text-base sm:text-lg">
               Continue your learning journey
             </p>
           </div>
 
           {/* Login Card */}
-          <div className="bg-white rounded-2xl p-8 border border-black/5 shadow-sm">
-            <form onSubmit={handleLogin} className="space-y-6">
+          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-black/5 shadow-sm">
+            <form onSubmit={handleLogin} className="space-y-4 sm:space-y-6">
               {/* Error Message */}
               {errors && (
-                <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
+                <div className="bg-red-50 border border-red-200 text-red-600 px-3 sm:px-4 py-3 rounded-lg text-sm">
                   {errors}
                 </div>
               )}

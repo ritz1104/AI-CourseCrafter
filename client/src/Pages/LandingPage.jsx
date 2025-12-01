@@ -9,6 +9,7 @@ import {
 const LandingPage = () => {
   const [scrolled, setScrolled] = useState(false);
   const [currentTestimonial, setCurrentTestimonial] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -43,12 +44,12 @@ const LandingPage = () => {
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled ? 'bg-white/80 backdrop-blur-lg border-b border-black/5' : 'bg-transparent'
       }`}>
-        <div className="max-w-7xl mx-auto px-8 py-6 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-black rounded-lg flex items-center justify-center">
-              <BrainIcon className="w-6 h-6 text-white" />
+            <div className="w-8 h-8 sm:w-10 sm:h-10 bg-black rounded-lg flex items-center justify-center">
+              <BrainIcon className="w-4 h-4 sm:w-6 sm:h-6 text-white" />
             </div>
-            <span className="text-xl font-bold tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
+            <span className="text-lg sm:text-xl font-bold tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
               AI CourseCrafter
             </span>
           </div>
@@ -60,41 +61,66 @@ const LandingPage = () => {
             <NavLink href="#pricing">Pricing</NavLink>
           </div>
 
-          <button onClick={() => navigate('/signup')} className="bg-black text-white px-6 py-3 rounded-xl font-medium hover:scale-105 active:scale-95 transition-transform">
-            Sign Up
-          </button>
+          <div className="flex items-center gap-4">
+            <button onClick={() => navigate('/signup')} className="hidden sm:block bg-black text-white px-4 sm:px-6 py-2 sm:py-3 rounded-xl font-medium hover:scale-105 active:scale-95 transition-transform text-sm sm:text-base">
+              Sign Up
+            </button>
+            
+            {/* Mobile Menu Button */}
+            <button 
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden p-2 rounded-lg hover:bg-black/5 transition-colors"
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white border-t border-black/5 px-4 py-4 space-y-3">
+            <NavLink href="#home" mobile onClick={() => setMobileMenuOpen(false)}>Home</NavLink>
+            <NavLink href="#how-it-works" mobile onClick={() => setMobileMenuOpen(false)}>How it Works</NavLink>
+            <NavLink href="#features" mobile onClick={() => setMobileMenuOpen(false)}>Features</NavLink>
+            <NavLink href="#pricing" mobile onClick={() => setMobileMenuOpen(false)}>Pricing</NavLink>
+            <button onClick={() => navigate('/signup')} className="w-full bg-black text-white px-6 py-3 rounded-xl font-medium hover:scale-105 active:scale-95 transition-transform text-center">
+              Sign Up
+            </button>
+          </div>
+        )}
       </nav>
 
       {/* Hero Section */}
-      <section id="home" className="pt-32 pb-24 px-8">
+      <section id="home" className="pt-20 sm:pt-32 pb-16 sm:pb-24 px-4 sm:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-16 items-center">
             <div>
-              <div className="inline-block px-4 py-2 bg-black/5 rounded-full text-xs font-medium mb-8">
+              <div className="inline-block px-3 sm:px-4 py-2 bg-black/5 rounded-full text-xs font-medium mb-6 sm:mb-8">
                 AI-POWERED LEARNING PLATFORM
               </div>
               
-              <h1 className="text-6xl lg:text-7xl font-bold mb-6 leading-tight tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 leading-tight tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
                 Master Any Skill with AI-Generated Courses
               </h1>
               
-              <p className="text-xl text-black/60 mb-10 leading-relaxed">
+              <p className="text-lg sm:text-xl text-black/60 mb-8 sm:mb-10 leading-relaxed">
                 Personalized learning paths created by advanced AI. Adaptive curriculum that evolves with your progress. Your journey to expertise, intelligently crafted.
               </p>
 
-              <div className="flex flex-wrap gap-4">
-                <button onClick={() => navigate('/signup')} className="bg-black text-white px-8 py-4 rounded-xl font-medium hover:scale-105 active:scale-95 transition-transform flex items-center gap-2 group">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-4">
+                <button onClick={() => navigate('/signup')} className="bg-black text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-medium hover:scale-105 active:scale-95 transition-transform flex items-center justify-center gap-2 group">
                   Generate Your Course
                   <ArrowRightIcon className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
-                <button className="bg-white border-2 border-black/10 hover:border-black text-black px-8 py-4 rounded-xl font-medium hover:scale-105 active:scale-95 transition-all flex items-center gap-2">
+                <button className="bg-white border-2 border-black/10 hover:border-black text-black px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-medium hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2">
                   <PlayIcon className="w-5 h-5" />
                   Watch Demo
                 </button>
               </div>
 
-              <div className="flex items-center gap-8 mt-12">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-8 mt-8 sm:mt-12">
                 <Stat value="10K+" label="Active Learners" />
                 <Stat value="500+" label="Courses" />
                 <Stat value="95%" label="Success Rate" />
@@ -389,8 +415,12 @@ const LandingPage = () => {
   );
 };
 
-const NavLink = ({ href, children }) => (
-  <a href={href} className="text-black/70 hover:text-black font-medium transition-colors">
+const NavLink = ({ href, children, mobile, onClick }) => (
+  <a 
+    href={href} 
+    onClick={onClick}
+    className={`${mobile ? 'block py-2' : ''} text-black/70 hover:text-black font-medium transition-colors`}
+  >
     {children}
   </a>
 );

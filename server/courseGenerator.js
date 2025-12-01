@@ -49,6 +49,15 @@ function generateTemplateBasedCourse(userInput) {
 }
 
 function parseDuration(duration) {
+  // Handle both string and number inputs
+  if (typeof duration === 'number') {
+    return Math.max(1, Math.min(duration, 52)); // Clamp between 1-52 weeks
+  }
+  
+  if (!duration || typeof duration !== 'string') {
+    return 8; // Default to 8 weeks
+  }
+  
   const durationStr = duration.toLowerCase();
   if (durationStr.includes('week')) {
     return parseInt(durationStr) || 8;
@@ -99,59 +108,114 @@ function generateWeek(weekNumber, totalWeeks, template, skillLevel, dailyTime) {
   const daysPerWeek = calculateDaysPerWeek(dailyTime);
   
   const week = {
-    weekNumber,
-    summary: weekData.summary,
-    days: [],
-    miniProject: weekData.miniProject
+    title: `Week ${weekNumber}: ${weekData.summary?.split(' - ')[0] || 'Learning Week'}`,
+    description: weekData.summary || `Week ${weekNumber} of ${template.defaultTechStack.join(', ')} learning path`,
+    weekNumber: weekNumber,
+    estimatedHours: Math.max(1, Math.floor(dailyTime * daysPerWeek / 60)), // Convert minutes to hours
+    lessons: []
   };
 
-  // Generate daily content
-  for (let dayNum = 1; dayNum <= daysPerWeek; dayNum++) {
+  // Generate lessons from daily content
+  for (let dayNum = 1; dayNum <= Math.min(daysPerWeek, weekData.days?.length || 0); dayNum++) {
     const dayIndex = Math.min(dayNum - 1, weekData.days.length - 1);
     const dayTemplate = weekData.days[dayIndex];
     
-    const day = {
-      dayNumber: dayNum,
-      topic: dayTemplate.topic,
-      subtopics: adjustSubtopicsForSkillLevel(dayTemplate.subtopics, skillLevel),
-      resources: selectResourcesForDay(dayTemplate.resources, skillLevel, dailyTime)
+    const lesson = {
+      title: dayTemplate.topic || `Day ${dayNum} Lesson`,
+      description: `Learn about ${dayTemplate.topic || 'key concepts'} and practical applications`,
+      content: generateLessonContent(dayTemplate, skillLevel),
+      duration: Math.max(30, Math.floor(dailyTime)), // Lesson duration in minutes
+      difficulty: skillLevel,
+      order: dayNum,
+      resources: formatResources(dayTemplate.resources || []),
+      exercises: generateExercises(dayTemplate, skillLevel)
     };
     
-    week.days.push(day);
+    week.lessons.push(lesson);
+  }
+
+  // Ensure at least one lesson per week
+  if (week.lessons.length === 0) {
+    week.lessons.push({
+      title: `Week ${weekNumber} Introduction`,
+      description: `Introduction to week ${weekNumber} concepts`,
+      content: `# Week ${weekNumber} Learning Objectives\n\nThis week you will learn foundational concepts and practical skills.`,
+      duration: Math.max(30, Math.floor(dailyTime)),
+      difficulty: skillLevel,
+      order: 1,
+      resources: [],
+      exercises: []
+    });
   }
 
   return week;
 }
 
 function calculateDaysPerWeek(dailyTime) {
-  const hours = parseFloat(dailyTime) || 1;
-  if (hours >= 4) return 7; // Full week
-  if (hours >= 2) return 6; // 6 days
-  return 5; // Weekdays only
+  const hours = parseFloat(dailyTime) || 30; // dailyTime is in minutes
+  if (hours >= 240) return 7; // 4+ hours per day = Full week
+  if (hours >= 120) return 6; // 2+ hours per day = 6 days
+  return 5; // Weekdays only for shorter sessions
 }
 
-function adjustSubtopicsForSkillLevel(subtopics, skillLevel) {
-  if (skillLevel === 'beginner') {
-    return subtopics.slice(0, Math.max(2, Math.floor(subtopics.length * 0.7)));
-  } else if (skillLevel === 'advanced') {
-    return [...subtopics, ...getAdvancedSubtopics()];
-  }
-  return subtopics;
-}
-
-function getAdvancedSubtopics() {
-  return ['Advanced patterns and best practices', 'Performance optimization', 'Testing strategies'];
-}
-
-function selectResourcesForDay(resources, skillLevel, dailyTime) {
-  const hours = parseFloat(dailyTime) || 1;
-  let resourceCount = Math.max(2, Math.floor(hours * 1.5));
+function generateLessonContent(dayTemplate, skillLevel) {
+  const topic = dayTemplate.topic || 'Learning Topic';
+  const subtopics = dayTemplate.subtopics || ['Core concepts', 'Practical applications'];
   
-  if (skillLevel === 'beginner') {
-    resourceCount = Math.max(3, resourceCount);
+  let content = `# ${topic}\n\n`;
+  content += `## Learning Objectives\n`;
+  content += `By the end of this lesson, you will be able to:\n\n`;
+  
+  subtopics.forEach((subtopic, index) => {
+    content += `${index + 1}. Understand and apply ${subtopic.toLowerCase()}\n`;
+  });
+  
+  content += `\n## Overview\n\n`;
+  content += `This lesson covers ${topic.toLowerCase()} with a focus on practical, hands-on learning.\n\n`;
+  
+  content += `## Key Topics\n\n`;
+  subtopics.forEach(subtopic => {
+    content += `### ${subtopic}\n\n`;
+    content += `Learn the fundamentals of ${subtopic.toLowerCase()} and how to apply them in real-world scenarios.\n\n`;
+  });
+  
+  content += `## Next Steps\n\n`;
+  content += `After completing this lesson, practice the concepts through the provided exercises and resources.\n`;
+  
+  return content;
+}
+
+function formatResources(resources) {
+  return resources.map(resource => ({
+    title: resource.title || 'Learning Resource',
+    url: resource.url || '#',
+    type: resource.type || 'article'
+  }));
+}
+
+function generateExercises(dayTemplate, skillLevel) {
+  const topic = dayTemplate.topic || 'concepts';
+  const exercises = [];
+  
+  // Basic exercise
+  exercises.push({
+    title: `Practice ${topic}`,
+    description: `Complete hands-on exercises related to ${topic.toLowerCase()}`,
+    type: 'coding',
+    solution: `Practice implementing the concepts covered in today's lesson.`
+  });
+  
+  if (skillLevel !== 'beginner') {
+    // Advanced exercise for intermediate/advanced
+    exercises.push({
+      title: `Advanced ${topic} Challenge`,
+      description: `Apply ${topic.toLowerCase()} in a more complex scenario`,
+      type: 'project',
+      solution: `Build a small project that demonstrates mastery of the concepts.`
+    });
   }
   
-  return resources.slice(0, resourceCount);
+  return exercises;
 }
 
 module.exports = { generateCourse, generateTemplateBasedCourse };

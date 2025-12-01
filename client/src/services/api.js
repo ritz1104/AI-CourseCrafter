@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // API base configuration
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 
-  (import.meta.env.DEV ? 'http://localhost:5001/api' : '/api');
+  (import.meta.env.PROD ? '/api' : 'http://localhost:5001/api');
 
 // Create axios instance with default config
 const api = axios.create({
@@ -94,7 +94,17 @@ export const apiService = {
     },
 
     generateWithAI: async (courseData) => {
-      const response = await api.post('/courses/generate', courseData);
+      // Create a custom axios instance with longer timeout for AI generation
+      const aiApi = axios.create({
+        baseURL: API_BASE_URL,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        timeout: 120000, // 2 minutes for AI generation
+      });
+      
+      const response = await aiApi.post('/courses/generate', courseData);
       return response.data;
     },
     

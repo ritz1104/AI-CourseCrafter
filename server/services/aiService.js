@@ -11,18 +11,24 @@ class AIService {
     const { title, description, goal, skillLevel, duration, dailyTime, techStack } = userInput;
 
     try {
+      console.log('Generating course with AI using Gemini...');
       const prompt = this.buildCoursePrompt(userInput);
-      
-      const model = this.genAI.getGenerativeModel({ model: "gemini-pro" });
-      
-      const fullPrompt = `You are an expert course creator and educator. Generate comprehensive, practical learning courses with detailed weekly breakdowns, specific lessons, and free resources.\n\n${prompt}`;
-      
-      const result = await model.generateContent(fullPrompt);
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      const result = await model.generateContent(prompt);
       const response = await result.response;
-      const aiResponse = response.text();
-      return this.parseCourseResponse(aiResponse, userInput);
+      const text = response.text();
+      
+      // Parse the JSON response
+      const courseData = this.parseAIResponse(text);
+      
+      if (courseData && courseData.weeks && courseData.weeks.length > 0) {
+        console.log('AI course generation successful');
+        return courseData;
+      }
+      
+      throw new Error('Invalid AI response format');
     } catch (error) {
-      console.error('AI course generation error:', error);
+      console.error('AI course generation failed, falling back to templates:', error);
       // Fallback to template-based generation
       return this.fallbackCourseGeneration(userInput);
     }
@@ -113,6 +119,10 @@ Requirements:
 
 Return ONLY the JSON structure, no additional text or formatting.
 `;
+  }
+
+  parseAIResponse(text) {
+    return this.parseCourseResponse(text, {});
   }
 
   parseCourseResponse(aiResponse, userInput) {
@@ -249,9 +259,9 @@ Return ONLY the JSON structure, no additional text or formatting.
   }
 
   fallbackCourseGeneration(userInput) {
-    // Use the existing template-based generation as fallback
+    // Use the template-based generation directly to avoid infinite loop
     const courseGenerator = require('../courseGenerator');
-    return courseGenerator.generateCourse(userInput);
+    return courseGenerator.generateTemplateBasedCourse(userInput);
   }
 
   async generateLessonContent(lessonTitle, weekContext, skillLevel) {
@@ -408,14 +418,21 @@ Format as JSON:
   // Generate mentor response for chat
   async generateMentorResponse(userMessage, conversationHistory, userContext) {
     try {
-      // Try AI first
-      const model = this.genAI.getGenerativeModel({ model: "gemini-pro" });
-      const result = await model.generateContent(this.buildMentorPrompt(userMessage, conversationHistory, userContext));
+      console.log('Generating AI mentor response with Gemini...');
+      const prompt = this.buildMentorPrompt(userMessage, conversationHistory, userContext);
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      const result = await model.generateContent(prompt);
       const response = await result.response;
-      return response.text();
+      const text = response.text();
+      
+      if (text && text.trim().length > 0) {
+        console.log('AI mentor response generated successfully');
+        return text.trim();
+      }
+      
+      throw new Error('Empty AI response');
     } catch (error) {
-      console.log('AI unavailable, using intelligent fallback response');
-      // Use intelligent fallback instead of failing
+      console.error('AI mentor response failed, using intelligent fallback:', error);
       return this.getIntelligentFallbackResponse(userMessage, userContext);
     }
   }
@@ -494,6 +511,219 @@ Provide helpful, encouraging coding advice in 2-3 sentences.`;
     ];
     
     return generalResponses[Math.floor(Math.random() * generalResponses.length)];
+  }
+
+  // AI-powered course personalization
+  async generatePersonalizedRecommendations(userProfile, completedCourses) {
+    try {
+      console.log('Generating personalized course recommendations with AI...');
+      const prompt = `
+Based on the user's profile and learning history, recommend the next best courses:
+
+User Profile:
+- Skills: ${userProfile.skills.join(', ')}
+- Learning Goals: ${userProfile.learningGoals.join(', ')}
+- Experience Level: ${userProfile.experienceLevel}
+- Preferred Learning Style: ${userProfile.preferredLearningStyle}
+- Daily Time Commitment: ${userProfile.dailyTimeCommitment} minutes
+
+Completed Courses:
+${completedCourses.map(course => `- ${course.title} (${course.techStack.join(', ')})`).join('\n')}
+
+Provide 3-5 personalized course recommendations in JSON format:
+{
+  "recommendations": [
+    {
+      "title": "Recommended Course Title",
+      "description": "Why this course is perfect for the user",
+      "difficulty": "beginner|intermediate|advanced",
+      "estimatedWeeks": 4,
+      "techStack": ["Technology1", "Technology2"],
+      "reasonForRecommendation": "Specific reason why this fits their profile"
+    }
+  ]
+}
+`;
+
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text();
+      
+      const recommendations = JSON.parse(text);
+      return recommendations.recommendations || [];
+    } catch (error) {
+      console.error('AI personalization failed, using basic recommendations:', error);
+      return this.getBasicRecommendations(userProfile, completedCourses);
+    }
+  }
+
+  getBasicRecommendations(userProfile, completedCourses) {
+    // Fallback recommendations based on user profile
+    const recommendations = [];
+    
+    if (userProfile.experienceLevel === 'beginner' && completedCourses.length === 0) {
+      recommendations.push({
+        title: "Complete Web Development Fundamentals",
+        description: "Perfect starting point for web development",
+        difficulty: "beginner",
+        estimatedWeeks: 8,
+        techStack: ["HTML", "CSS", "JavaScript"],
+        reasonForRecommendation: "Ideal foundation for beginners"
+      });
+    }
+    
+    return recommendations;
+  }
+
+  // AI-powered learning path generation
+  async generateLearningPath(goalDescription, timelineWeeks, userLevel) {
+    try {
+      console.log('Generating AI-powered learning path...');
+      const prompt = `
+Create a comprehensive learning path for the following goal:
+
+Goal: ${goalDescription}
+Timeline: ${timelineWeeks} weeks
+User Level: ${userLevel}
+
+Generate a structured learning path in JSON format:
+{
+  "learningPath": {
+    "title": "Learning Path Title",
+    "description": "Brief description of the learning journey",
+    "totalWeeks": ${timelineWeeks},
+    "phases": [
+      {
+        "phase": 1,
+        "title": "Phase Title",
+        "weeks": "1-4",
+        "description": "What will be learned in this phase",
+        "keySkills": ["Skill1", "Skill2"],
+        "suggestedCourses": [
+          {
+            "title": "Course Title",
+            "description": "Course description",
+            "estimatedWeeks": 4,
+            "techStack": ["Tech1", "Tech2"]
+          }
+        ]
+      }
+    ],
+    "finalProject": "Description of capstone project",
+    "careerOutcomes": ["Possible career path 1", "Possible career path 2"]
+  }
+}
+
+Make it practical and focused on real-world skills.
+`;
+
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text();
+      
+      const learningPath = JSON.parse(text);
+      return learningPath.learningPath;
+    } catch (error) {
+      console.error('AI learning path generation failed:', error);
+      return this.getBasicLearningPath(goalDescription, timelineWeeks, userLevel);
+    }
+  }
+
+  getBasicLearningPath(goalDescription, timelineWeeks, userLevel) {
+    return {
+      title: `${goalDescription} Learning Path`,
+      description: `A structured ${timelineWeeks}-week journey to achieve your goal`,
+      totalWeeks: timelineWeeks,
+      phases: [
+        {
+          phase: 1,
+          title: "Foundation Phase",
+          weeks: "1-4",
+          description: "Building fundamental skills and understanding",
+          keySkills: ["Basic concepts", "Core principles"],
+          suggestedCourses: []
+        }
+      ],
+      finalProject: "Apply learned skills in a comprehensive project",
+      careerOutcomes: ["Enhanced technical skills", "Career advancement opportunities"]
+    };
+  }
+
+  // AI-powered course content analysis
+  async analyzeCourseContent(course) {
+    try {
+      console.log('Analyzing course content with AI...');
+      const prompt = `
+Analyze the following course and provide improvement suggestions:
+
+Course Title: ${course.title}
+Description: ${course.description}
+Skill Level: ${course.skillLevel}
+Duration: ${course.duration} weeks
+Tech Stack: ${course.techStack.join(', ')}
+
+Week Summaries:
+${course.weeks.map((week, index) => 
+  `Week ${index + 1}: ${week.title} - ${week.description}`
+).join('\n')}
+
+Provide analysis in JSON format:
+{
+  "analysis": {
+    "strengths": ["Strength 1", "Strength 2"],
+    "weaknesses": ["Weakness 1", "Weakness 2"],
+    "suggestions": [
+      {
+        "area": "Content Structure",
+        "suggestion": "Specific improvement suggestion",
+        "priority": "high|medium|low"
+      }
+    ],
+    "difficultyAssessment": "Is the difficulty appropriate?",
+    "engagementScore": 8,
+    "completionPrediction": "85% likely to complete",
+    "recommendedImprovements": [
+      "Add more hands-on projects",
+      "Include video explanations"
+    ]
+  }
+}
+`;
+
+      const model = this.genAI.getGenerativeModel({ model: this.model });
+      const result = await model.generateContent(prompt);
+      const response = await result.response;
+      const text = response.text();
+      
+      const analysis = JSON.parse(text);
+      return analysis.analysis;
+    } catch (error) {
+      console.error('AI course analysis failed:', error);
+      return this.getBasicCourseAnalysis(course);
+    }
+  }
+
+  getBasicCourseAnalysis(course) {
+    return {
+      strengths: ["Well-structured content", "Comprehensive coverage"],
+      weaknesses: ["Could benefit from more examples"],
+      suggestions: [
+        {
+          area: "Content Enhancement",
+          suggestion: "Add more practical exercises",
+          priority: "medium"
+        }
+      ],
+      difficultyAssessment: "Appropriate for the target skill level",
+      engagementScore: 7,
+      completionPrediction: "75% likely to complete",
+      recommendedImprovements: [
+        "Add progress checkpoints",
+        "Include peer learning opportunities"
+      ]
+    };
   }
 }
 

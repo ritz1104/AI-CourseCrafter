@@ -119,9 +119,14 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   // Login function
-  const login = async (credentials) => {
+  const login = async (emailOrCredentials, password = null) => {
     try {
       dispatch({ type: AuthActionTypes.SET_LOADING, payload: true });
+      
+      // Handle both login(credentials) and login(email, password) formats
+      const credentials = typeof emailOrCredentials === 'string' 
+        ? { email: emailOrCredentials, password }
+        : emailOrCredentials;
       
       const response = await apiService.auth.login(credentials);
       const { token, user } = response;

@@ -23,7 +23,7 @@ const courseTemplates = {
             resources: [
               { title: "CSS Crash Course For Absolute Beginners", type: "video", url: "https://www.youtube.com/watch?v=yfoY53QXEnI" },
               { title: "CSS Flexbox Complete Guide", type: "article", url: "https://css-tricks.com/snippets/css/a-guide-to-flexbox/" },
-              { title: "CSS Grid Interactive Guide", type: "hands-on", url: "https://cssgridgarden.com/" }
+              { title: "CSS Grid Interactive Guide", type: "tutorial", url: "https://cssgridgarden.com/" }
             ]
           },
           {
@@ -65,7 +65,7 @@ const courseTemplates = {
             resources: [
               { title: "JavaScript Crash Course For Beginners", type: "video", url: "https://www.youtube.com/watch?v=hdI2bqOjy3c" },
               { title: "JavaScript.info - The Modern Tutorial", type: "documentation", url: "https://javascript.info/" },
-              { title: "FreeCodeCamp JavaScript Course", type: "hands-on", url: "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures/" }
+              { title: "FreeCodeCamp JavaScript Course", type: "tutorial", url: "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures/" }
             ]
           },
           {
@@ -74,7 +74,7 @@ const courseTemplates = {
             resources: [
               { title: "JavaScript DOM Manipulation", type: "video", url: "https://www.youtube.com/watch?v=y17RuWkWdn8" },
               { title: "DOM Manipulation Guide", type: "article", url: "https://developer.mozilla.org/en-US/docs/Web/API/Document_Object_Model/Introduction" },
-              { title: "Event Handling Tutorial", type: "hands-on", url: "https://www.freecodecamp.org/news/javascript-addeventlistener-example-code/" }
+              { title: "Event Handling Tutorial", type: "tutorial", url: "https://www.freecodecamp.org/news/javascript-addeventlistener-example-code/" }
             ]
           },
           {
@@ -92,7 +92,7 @@ const courseTemplates = {
             resources: [
               { title: "Async JavaScript Tutorial", type: "video", url: "https://www.youtube.com/watch?v=PoRJizFvM7s" },
               { title: "Fetch API Tutorial", type: "article", url: "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" },
-              { title: "Async/Await Guide", type: "hands-on", url: "https://www.freecodecamp.org/news/javascript-async-await-tutorial-learn-callbacks-promises-async-await-by-making-icecream/" }
+              { title: "Async/Await Guide", type: "tutorial", url: "https://www.freecodecamp.org/news/javascript-async-await-tutorial-learn-callbacks-promises-async-await-by-making-icecream/" }
             ]
           },
           {
@@ -116,7 +116,7 @@ const courseTemplates = {
             resources: [
               { title: "React Crash Course 2023", type: "video", url: "https://www.youtube.com/watch?v=w7ejDZ8SWv8" },
               { title: "React Official Tutorial", type: "documentation", url: "https://react.dev/learn" },
-              { title: "React Components Guide", type: "hands-on", url: "https://www.freecodecamp.org/news/react-components-jsx-props-for-beginners/" }
+              { title: "React Components Guide", type: "tutorial", url: "https://www.freecodecamp.org/news/react-components-jsx-props-for-beginners/" }
             ]
           },
           {
@@ -167,7 +167,7 @@ const courseTemplates = {
             resources: [
               { title: "Node.js Crash Course", type: "video", url: "https://www.youtube.com/watch?v=fBNz5xF-Kx4" },
               { title: "Node.js Documentation", type: "documentation", url: "https://nodejs.org/en/docs/" },
-              { title: "Node.js Tutorial", type: "hands-on", url: "https://www.freecodecamp.org/news/get-started-with-nodejs/" }
+              { title: "Node.js Tutorial", type: "tutorial", url: "https://www.freecodecamp.org/news/get-started-with-nodejs/" }
             ]
           },
           {
@@ -194,7 +194,7 @@ const courseTemplates = {
             resources: [
               { title: "JWT Authentication Tutorial", type: "video", url: "https://www.youtube.com/watch?v=mbsmsi7l3r4" },
               { title: "Node.js Security Guide", type: "article", url: "https://blog.risingstack.com/node-js-security-checklist/" },
-              { title: "bcrypt Password Hashing", type: "hands-on", url: "https://www.freecodecamp.org/news/how-to-hash-passwords-with-bcrypt-in-nodejs/" }
+              { title: "bcrypt Password Hashing", type: "tutorial", url: "https://www.freecodecamp.org/news/how-to-hash-passwords-with-bcrypt-in-nodejs/" }
             ]
           },
           {
@@ -203,7 +203,7 @@ const courseTemplates = {
             resources: [
               { title: "REST API Design Best Practices", type: "article", url: "https://www.freecodecamp.org/news/rest-api-design-best-practices-build-a-rest-api/" },
               { title: "API Testing with Jest", type: "video", url: "https://www.youtube.com/watch?v=r5L1XRZaCR0" },
-              { title: "Postman API Testing", type: "hands-on", url: "https://www.postman.com/api-platform/" }
+              { title: "Postman API Testing", type: "tutorial", url: "https://www.postman.com/api-platform/" }
             ]
           }
         ]
@@ -225,7 +225,7 @@ const courseTemplates = {
             resources: [
               { title: "Python for Beginners", type: "video", url: "https://www.youtube.com/watch?v=rfscVS0vtbw" },
               { title: "Python Tutorial", type: "documentation", url: "https://docs.python.org/3/tutorial/" },
-              { title: "Python Exercises", type: "hands-on", url: "https://www.w3resource.com/python-exercises/" }
+              { title: "Python Exercises", type: "tutorial", url: "https://www.w3resource.com/python-exercises/" }
             ]
           }
         ]
@@ -247,7 +247,7 @@ const courseTemplates = {
             resources: [
               { title: "React Native Crash Course", type: "video", url: "https://www.youtube.com/watch?v=0-S5a0eXPoc" },
               { title: "React Native Documentation", type: "documentation", url: "https://reactnative.dev/docs/getting-started" },
-              { title: "Expo Tutorial", type: "hands-on", url: "https://docs.expo.dev/tutorial/introduction/" }
+              { title: "Expo Tutorial", type: "tutorial", url: "https://docs.expo.dev/tutorial/introduction/" }
             ]
           }
         ]
@@ -269,7 +269,7 @@ const courseTemplates = {
             resources: [
               { title: "Git Crash Course", type: "video", url: "https://www.youtube.com/watch?v=SWYqp7iY_Tc" },
               { title: "Git Documentation", type: "documentation", url: "https://git-scm.com/doc" },
-              { title: "GitHub Actions Tutorial", type: "hands-on", url: "https://docs.github.com/en/actions/learn-github-actions" }
+              { title: "GitHub Actions Tutorial", type: "tutorial", url: "https://docs.github.com/en/actions/learn-github-actions" }
             ]
           }
         ]

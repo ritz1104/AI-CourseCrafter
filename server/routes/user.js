@@ -344,4 +344,74 @@ router.get('/chat-history', auth, async (req, res) => {
   }
 });
 
+// @desc    Get AI-powered course recommendations
+// @route   POST /api/user/ai-recommendations
+// @access  Private
+router.post('/ai-recommendations', auth, async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).populate('enrolledCourses');
+    
+    const userProfile = {
+      skills: user.skills || [],
+      learningGoals: user.learningGoals || [],
+      experienceLevel: user.experienceLevel || 'beginner',
+      preferredLearningStyle: user.preferences?.learningStyle || 'mixed',
+      dailyTimeCommitment: user.preferences?.dailyTimeCommitment || 60
+    };
+    
+    const completedCourses = user.enrolledCourses.filter(course => 
+      course.status === 'completed'
+    );
+    
+    const recommendations = await aiService.generatePersonalizedRecommendations(
+      userProfile, 
+      completedCourses
+    );
+    
+    res.json({
+      success: true,
+      data: recommendations
+    });
+  } catch (error) {
+    console.error('Error generating AI recommendations:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to generate recommendations'
+    });
+  }
+});
+
+// @desc    Generate AI-powered learning path
+// @route   POST /api/user/learning-path
+// @access  Private
+router.post('/learning-path', auth, async (req, res) => {
+  try {
+    const { goalDescription, timelineWeeks, userLevel } = req.body;
+    
+    if (!goalDescription || !timelineWeeks) {
+      return res.status(400).json({
+        success: false,
+        error: 'Goal description and timeline are required'
+      });
+    }
+    
+    const learningPath = await aiService.generateLearningPath(
+      goalDescription,
+      parseInt(timelineWeeks),
+      userLevel || req.user.experienceLevel || 'beginner'
+    );
+    
+    res.json({
+      success: true,
+      data: learningPath
+    });
+  } catch (error) {
+    console.error('Error generating learning path:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Failed to generate learning path'
+    });
+  }
+});
+
 module.exports = router;

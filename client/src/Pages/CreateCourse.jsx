@@ -20,7 +20,9 @@ const CreateCourse = () => {
   
   const [loading, setLoading] = useState(false);
   const [aiLoading, setAiLoading] = useState(false);
+  const [aiProgress, setAiProgress] = useState('');
   const [errors, setErrors] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
   const [generationMethod, setGenerationMethod] = useState('manual'); // 'manual' or 'ai'
 
   const handleInputChange = (e) => {
@@ -95,6 +97,7 @@ const CreateCourse = () => {
   const handleGenerateWithAI = async (e) => {
     e.preventDefault();
     setErrors('');
+    setSuccessMessage('');
     
     const validationError = validateForm();
     if (validationError) {
@@ -104,6 +107,7 @@ const CreateCourse = () => {
 
     try {
       setAiLoading(true);
+      setAiProgress('Initializing AI course generation...');
       
       // Format data for AI generation
       const coursePayload = {
@@ -116,22 +120,43 @@ const CreateCourse = () => {
         goal: courseData.description.trim() || courseData.title.trim()
       };
       
+      // Simulate progress updates
+      setTimeout(() => setAiProgress('Analyzing course requirements...'), 1000);
+      setTimeout(() => setAiProgress('Generating course structure...'), 3000);
+      setTimeout(() => setAiProgress('Creating lessons and content...'), 6000);
+      setTimeout(() => setAiProgress('Finalizing course details...'), 9000);
+      
       const response = await apiService.courses.generateWithAI(coursePayload);
       console.log('AI Generation Response:', response);
       
       if (response.success) {
-        // Navigate to the new AI-generated course
-        navigate(`/courses/${response.data._id || response.data.id}`, {
-          state: { message: 'AI-powered course generated successfully!', method: 'ai' }
-        });
+        setAiProgress('Course generated successfully!');
+        setSuccessMessage('🎉 AI-powered course generated successfully! Redirecting...');
+        
+        // Short delay to show success message
+        setTimeout(() => {
+          navigate(`/courses/${response.data._id || response.data.id}`, {
+            state: { message: 'AI-powered course generated successfully!', method: 'ai' }
+          });
+        }, 2000);
       } else {
         setErrors(response.error || 'Failed to generate course with AI');
       }
     } catch (error) {
       console.error('AI course generation error:', error);
-      setErrors('Gemini AI generation failed. Please try manual creation or check your connection.');
+      
+      if (error.code === 'ECONNABORTED' || error.message.includes('timeout')) {
+        setErrors('Course generation is taking longer than expected. This might be due to high demand. Please try again in a few moments.');
+      } else if (error.response?.status === 500) {
+        setErrors('Server error during AI generation. Our team has been notified. Please try manual creation or try again later.');
+      } else if (error.response?.status === 429) {
+        setErrors('Too many AI generation requests. Please wait a moment and try again.');
+      } else {
+        setErrors('AI generation encountered an issue. Please check your connection and try again, or use manual creation.');
+      }
     } finally {
       setAiLoading(false);
+      setAiProgress('');
     }
   };
 
@@ -154,16 +179,24 @@ const CreateCourse = () => {
   };
 
   return (
-    <div className="p-12 max-w-4xl mx-auto">
-      <div className={`inline-block px-4 py-1 rounded-full text-xs font-medium mb-6 ${darkMode ? 'bg-zinc-900 text-zinc-400' : 'bg-black/5 text-black/60'}`}>
+    <div className="p-4 sm:p-6 lg:p-12 max-w-4xl mx-auto">
+      <div className={`inline-block px-3 sm:px-4 py-1 rounded-full text-xs font-medium mb-4 sm:mb-6 ${darkMode ? 'bg-zinc-900 text-zinc-400' : 'bg-black/5 text-black/60'}`}>
         COURSE CREATOR
       </div>
-      <h1 className="text-5xl font-bold mb-12 tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
+      <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-8 sm:mb-12 tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
         Create New Course
       </h1>
 
-      <div className={`${darkMode ? 'bg-zinc-950' : 'bg-white'} rounded-2xl p-10 border ${darkMode ? 'border-zinc-900' : 'border-black/5'}`}>
+      <div className={`${darkMode ? 'bg-zinc-950' : 'bg-white'} rounded-2xl p-4 sm:p-6 lg:p-10 border ${darkMode ? 'border-zinc-900' : 'border-black/5'}`}>
         <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Success Message */}
+          {successMessage && (
+            <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm flex items-center gap-2">
+              <span className="text-lg">✅</span>
+              {successMessage}
+            </div>
+          )}
+          
           {/* Error Message */}
           {errors && (
             <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg text-sm">
@@ -341,13 +374,15 @@ const CreateCourse = () => {
                   className={`px-8 py-3 rounded-lg font-medium transition-transform flex items-center gap-2 ${
                     (loading || aiLoading)
                       ? 'bg-purple-400 text-white cursor-not-allowed'
-                      : 'bg-gradient-to-r from-purple-600 to-blue-600 text-white hover:scale-105 hover:shadow-lg'
+                      : 'bg-linear-to-r from-purple-600 to-blue-600 text-white hover:scale-105 hover:shadow-lg'
                   }`}
                 >
                   {aiLoading ? (
                     <>
                       <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                      AI Generating...
+                      <span className="min-w-0">
+                        {aiProgress || 'AI Generating...'}
+                      </span>
                     </>
                   ) : (
                     <>
@@ -365,10 +400,23 @@ const CreateCourse = () => {
                 <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">
                   ✨ AI-Powered Course Generation
                 </h3>
-                <p className="text-blue-700 dark:text-blue-300 text-sm">
+                <p className="text-blue-700 dark:text-blue-300 text-sm mb-3">
                   Our AI will create a comprehensive course structure with detailed lessons, projects, and resources 
                   tailored to your specifications. This includes weekly breakdowns, hands-on exercises, and curated learning materials.
                 </p>
+                {aiLoading && (
+                  <div className="bg-white dark:bg-blue-800 rounded-md p-3 border border-blue-200 dark:border-blue-700">
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                      <span className="text-blue-800 dark:text-blue-200 font-medium">
+                        {aiProgress || 'Generating your course...'}
+                      </span>
+                    </div>
+                    <div className="mt-2 text-xs text-blue-600 dark:text-blue-300">
+                      This typically takes 30-90 seconds. Please be patient while our AI crafts your personalized course.
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
