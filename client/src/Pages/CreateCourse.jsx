@@ -305,14 +305,18 @@ const CreateCourse = () => {
 
           <div className="space-y-4 pt-6">
             {/* Generation Method Toggle */}
-            <div className="flex gap-2 p-1 bg-gray-100 dark:bg-zinc-800 rounded-lg">
+            <div className={`flex gap-2 p-1 rounded-lg ${darkMode ? 'bg-zinc-900' : 'bg-black/5'}`}>
               <button
                 type="button"
                 onClick={() => setGenerationMethod('manual')}
                 className={`flex-1 py-2 px-4 rounded-md font-medium transition-colors ${
                   generationMethod === 'manual'
-                    ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                    ? darkMode
+                      ? 'bg-white text-black'
+                      : 'bg-black text-white'
+                    : darkMode
+                      ? 'text-zinc-400 hover:text-white hover:bg-zinc-800'
+                      : 'text-black/60 hover:text-black hover:bg-black/10'
                 }`}
               >
                 Manual Creation
@@ -322,11 +326,15 @@ const CreateCourse = () => {
                 onClick={() => setGenerationMethod('ai')}
                 className={`flex-1 py-2 px-4 rounded-md font-medium transition-colors ${
                   generationMethod === 'ai'
-                    ? 'bg-white dark:bg-zinc-700 text-gray-900 dark:text-white shadow-sm'
-                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                    ? darkMode
+                      ? 'bg-white text-black'
+                      : 'bg-black text-white'
+                    : darkMode
+                      ? 'text-zinc-400 hover:text-white hover:bg-zinc-800'
+                      : 'text-black/60 hover:text-black hover:bg-black/10'
                 }`}
               >
-                ✨ AI Generation
+                 AI Generation
               </button>
             </div>
 
@@ -336,12 +344,12 @@ const CreateCourse = () => {
                 type="button"
                 onClick={handleSaveAsDraft}
                 disabled={loading || aiLoading}
-                className={`px-6 py-3 rounded-lg font-medium transition-colors ${
+                className={`px-6 py-3 rounded-lg font-medium transition-colors border ${
                   (loading || aiLoading) 
                     ? 'opacity-50 cursor-not-allowed'
                     : darkMode 
-                      ? 'bg-zinc-900 text-white hover:bg-zinc-800' 
-                      : 'bg-black/5 text-black hover:bg-black/10'
+                      ? 'bg-zinc-950 text-white border-zinc-800 hover:bg-zinc-900' 
+                      : 'bg-white text-black border-black/10 hover:bg-black/5'
                 }`}
               >
                 Save as Draft
@@ -373,8 +381,10 @@ const CreateCourse = () => {
                   disabled={loading || aiLoading}
                   className={`px-8 py-3 rounded-lg font-medium transition-transform flex items-center gap-2 ${
                     (loading || aiLoading)
-                      ? 'bg-purple-400 text-white cursor-not-allowed'
-                      : 'bg-linear-to-r from-purple-600 to-blue-600 text-white hover:scale-105 hover:shadow-lg'
+                      ? 'opacity-50 cursor-not-allowed'
+                      : darkMode
+                        ? 'bg-white text-black hover:scale-105'
+                        : 'bg-black text-white hover:scale-105'
                   }`}
                 >
                   {aiLoading ? (
@@ -396,23 +406,41 @@ const CreateCourse = () => {
 
             {/* AI Generation Info */}
             {generationMethod === 'ai' && (
-              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mt-4">
-                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">
-                  ✨ AI-Powered Course Generation
+              <div className={`border rounded-lg p-4 mt-4 ${
+                darkMode 
+                  ? 'bg-zinc-950 border-zinc-800' 
+                  : 'bg-white border-black/10'
+              }`}>
+                <h3 className={`font-semibold mb-2 ${
+                  darkMode ? 'text-white' : 'text-black'
+                }`}>
+                   AI-Powered Course Generation
                 </h3>
-                <p className="text-blue-700 dark:text-blue-300 text-sm mb-3">
+                <p className={`text-sm mb-3 ${
+                  darkMode ? 'text-zinc-400' : 'text-black/60'
+                }`}>
                   Our AI will create a comprehensive course structure with detailed lessons, projects, and resources 
                   tailored to your specifications. This includes weekly breakdowns, hands-on exercises, and curated learning materials.
                 </p>
                 {aiLoading && (
-                  <div className="bg-white dark:bg-blue-800 rounded-md p-3 border border-blue-200 dark:border-blue-700">
+                  <div className={`rounded-md p-3 border ${
+                    darkMode 
+                      ? 'bg-zinc-900 border-zinc-800' 
+                      : 'bg-black/5 border-black/10'
+                  }`}>
                     <div className="flex items-center gap-3 text-sm">
-                      <div className="w-4 h-4 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                      <span className="text-blue-800 dark:text-blue-200 font-medium">
+                      <div className={`w-4 h-4 border-2 border-t-transparent rounded-full animate-spin ${
+                        darkMode ? 'border-white' : 'border-black'
+                      }`}></div>
+                      <span className={`font-medium ${
+                        darkMode ? 'text-white' : 'text-black'
+                      }`}>
                         {aiProgress || 'Generating your course...'}
                       </span>
                     </div>
-                    <div className="mt-2 text-xs text-blue-600 dark:text-blue-300">
+                    <div className={`mt-2 text-xs ${
+                      darkMode ? 'text-zinc-400' : 'text-black/60'
+                    }`}>
                       This typically takes 30-90 seconds. Please be patient while our AI crafts your personalized course.
                     </div>
                   </div>

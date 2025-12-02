@@ -21,7 +21,7 @@ const Layout = ({ children }) => {
         onClose={() => setSidebarOpen(false)} 
       />
       
-      <div className="flex-1 flex flex-col lg:ml-0">
+      <div className="flex-1 flex flex-col lg:ml-64">
         {/* Mobile header */}
         <div className={`lg:hidden flex items-center justify-between p-4 border-b ${darkMode ? 'border-zinc-800 bg-zinc-950' : 'border-gray-200 bg-white'}`}>
           <h1 className="text-lg font-bold">AI CourseCrafter</h1>

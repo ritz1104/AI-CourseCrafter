@@ -71,11 +71,11 @@ Please generate a JSON structure with the following format:
           "description": "Lesson description",
           "content": "Detailed lesson content with explanations",
           "duration": <minutes>,
-          "difficulty": "${skillLevel}",
+          "difficulty": "beginner", // MUST be exactly: "beginner", "intermediate", or "advanced"
           "resources": [
             {
               "title": "Resource Title",
-              "url": "https://free-resource-url.com",
+              "url": "https://developer.mozilla.org/docs/[TOPIC]",
               "type": "article|video|tutorial|documentation",
               "estimatedTime": <minutes>
             }
@@ -84,7 +84,7 @@ Please generate a JSON structure with the following format:
             {
               "title": "Exercise Title",
               "description": "What to build/practice",
-              "difficulty": "${skillLevel}",
+              "difficulty": "beginner", // MUST be exactly: "beginner", "intermediate", or "advanced"
               "estimatedTime": <minutes>
             }
           ]
@@ -116,6 +116,13 @@ Requirements:
 6. Include weekly projects and a final capstone project
 7. Ensure content is suitable for ${dailyTime} hours of daily study
 8. Make it relevant to the specified goal: ${goal}
+9. IMPORTANT: All difficulty values MUST be exactly one of: "beginner", "intermediate", or "advanced" (no variations)
+10. CRITICAL: For video resources, ONLY use these reliable sources:
+    - YouTube channels: freeCodeCamp, Traversy Media, The Net Ninja, Programming with Mosh, Academind
+    - Example format: "https://youtube.com/watch?v=VIDEO_ID" (use generic VIDEO_ID, don't make up specific IDs)
+    - For articles: MDN Web Docs, W3Schools, official documentation sites
+    - For tutorials: freeCodeCamp.org, codecademy free courses, Khan Academy
+    - Do NOT generate random URLs - use placeholder formats or mention platform names only
 
 Return ONLY the JSON structure, no additional text or formatting.
 `;
@@ -203,11 +210,42 @@ Return ONLY the JSON structure, no additional text or formatting.
       description: lesson.description || 'Lesson description',
       content: lesson.content || 'Lesson content will be provided',
       duration: Math.min(lesson.duration || 60, 480), // Cap at 480 minutes (8 hours)
-      difficulty: lesson.difficulty || 'beginner',
+      difficulty: this.normalizeDifficulty(lesson.difficulty) || 'beginner',
       resources: this.validateResources(lesson.resources || []),
       exercises: this.validateExercises(lesson.exercises || []),
       order: lesson.order || index + 1
     }));
+  }
+
+  normalizeDifficulty(difficulty) {
+    if (!difficulty) return 'beginner';
+    
+    const normalizedDifficulty = difficulty.toString().toLowerCase().trim();
+    
+    // Map common AI-generated difficulty values to valid enum values
+    const difficultyMapping = {
+      'advanced-beginner': 'beginner',
+      'beginner-intermediate': 'intermediate',
+      'intermediate-advanced': 'advanced',
+      'entry-level': 'beginner',
+      'basic': 'beginner',
+      'easy': 'beginner',
+      'medium': 'intermediate',
+      'hard': 'advanced',
+      'expert': 'advanced',
+      'novice': 'beginner',
+      'pro': 'advanced',
+      'professional': 'advanced'
+    };
+    
+    // Check if it's already a valid enum value
+    const validDifficulties = ['beginner', 'intermediate', 'advanced'];
+    if (validDifficulties.includes(normalizedDifficulty)) {
+      return normalizedDifficulty;
+    }
+    
+    // Map using the mapping table
+    return difficultyMapping[normalizedDifficulty] || 'beginner';
   }
 
   validateResources(resources) {
@@ -238,13 +276,93 @@ Return ONLY the JSON structure, no additional text or formatting.
         resourceType = 'article'; // Default fallback
       }
 
+      // Validate and fix URLs
+      let validatedUrl = this.validateResourceUrl(resource.url, resource.title, resourceType);
+
       return {
         title: resource.title || 'Learning Resource',
-        url: resource.url || '#',
+        url: validatedUrl,
         type: resourceType,
         estimatedTime: resource.estimatedTime || 30
       };
     });
+  }
+
+  validateResourceUrl(url, title, type) {
+    // If URL is clearly invalid or fake, replace with reliable alternatives
+    if (!url || url === '#' || url.includes('example.com') || url.includes('placeholder') || url.includes('VIDEO_ID')) {
+      return this.getReliableResourceUrl(title, type);
+    }
+
+    // Check if URL looks suspicious (random domains, non-existent paths)
+    const suspiciousPatterns = [
+      /fake-url/i,
+      /test-link/i,
+      /random-domain/i,
+      /placeholder/i,
+      /example\.com/i,
+      /localhost/i,
+      /127\.0\.0\.1/i
+    ];
+
+    if (suspiciousPatterns.some(pattern => pattern.test(url))) {
+      return this.getReliableResourceUrl(title, type);
+    }
+
+    return url;
+  }
+
+  getReliableResourceUrl(title, type) {
+    const lowerTitle = title.toLowerCase();
+    
+    switch (type) {
+      case 'video':
+        // Return search URLs for reliable YouTube channels
+        if (lowerTitle.includes('javascript') || lowerTitle.includes('js')) {
+          return 'https://youtube.com/results?search_query=javascript+tutorial+freecodecamp';
+        }
+        if (lowerTitle.includes('react')) {
+          return 'https://youtube.com/results?search_query=react+tutorial+traversy+media';
+        }
+        if (lowerTitle.includes('node') || lowerTitle.includes('backend')) {
+          return 'https://youtube.com/results?search_query=nodejs+tutorial+programming+with+mosh';
+        }
+        if (lowerTitle.includes('python')) {
+          return 'https://youtube.com/results?search_query=python+tutorial+freecodecamp';
+        }
+        return 'https://youtube.com/results?search_query=' + encodeURIComponent(title + ' tutorial');
+        
+      case 'documentation':
+        if (lowerTitle.includes('javascript') || lowerTitle.includes('js')) {
+          return 'https://developer.mozilla.org/en-US/docs/Web/JavaScript';
+        }
+        if (lowerTitle.includes('react')) {
+          return 'https://reactjs.org/docs/getting-started.html';
+        }
+        if (lowerTitle.includes('node')) {
+          return 'https://nodejs.org/en/docs/';
+        }
+        if (lowerTitle.includes('html')) {
+          return 'https://developer.mozilla.org/en-US/docs/Web/HTML';
+        }
+        if (lowerTitle.includes('css')) {
+          return 'https://developer.mozilla.org/en-US/docs/Web/CSS';
+        }
+        return 'https://developer.mozilla.org/en-US/docs/Web';
+        
+      case 'tutorial':
+        return 'https://freecodecamp.org/learn';
+        
+      case 'article':
+      default:
+        if (lowerTitle.includes('javascript') || lowerTitle.includes('js')) {
+          return 'https://javascript.info/';
+        }
+        if (lowerTitle.includes('react')) {
+          return 'https://react.dev/learn';
+        }
+        return 'https://developer.mozilla.org/en-US/docs/Learn';
+    }
   }
 
   validateExercises(exercises) {
@@ -253,7 +371,7 @@ Return ONLY the JSON structure, no additional text or formatting.
     return exercises.map(exercise => ({
       title: exercise.title || 'Practice Exercise',
       description: exercise.description || 'Practice what you learned',
-      difficulty: exercise.difficulty || 'beginner',
+      difficulty: this.normalizeDifficulty(exercise.difficulty) || 'beginner',
       estimatedTime: exercise.estimatedTime || 45
     }));
   }

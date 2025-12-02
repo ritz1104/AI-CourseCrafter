@@ -2,8 +2,9 @@ services:
   - type: web
     name: ai-coursecrafter
     env: node
-    buildCommand: npm run render:build
-    startCommand: npm run render:start
+    plan: starter
+    buildCommand: npm install && cd server && npm install && cd ../client && npm install && npm run build
+    startCommand: cd server && npm start
     envVars:
       - key: NODE_ENV
         value: production
@@ -13,5 +14,7 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: AI_MODEL
+        value: gemini-1.5-flash
       - key: CORS_ORIGIN
         value: https://ai-coursecrafter.onrender.com

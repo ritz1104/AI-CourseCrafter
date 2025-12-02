@@ -60,11 +60,11 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="p-12 max-w-7xl mx-auto">
-        <div className="flex items-center justify-center min-h-[60vh]">
+      <div className="p-4 sm:p-6 lg:p-12 max-w-7xl mx-auto">
+        <div className="flex items-center justify-center min-h-[50vh] sm:min-h-[60vh]">
           <div className="text-center">
-            <div className="w-12 h-12 border-4 border-black/20 border-t-black dark:border-white/20 dark:border-t-white rounded-full animate-spin mx-auto mb-4"></div>
-            <p className={`${darkMode ? 'text-zinc-400' : 'text-black/60'}`}>Loading your dashboard...</p>
+            <div className="w-8 h-8 sm:w-12 sm:h-12 border-4 border-black/20 border-t-black dark:border-white/20 dark:border-t-white rounded-full animate-spin mx-auto mb-3 sm:mb-4"></div>
+            <p className={`text-sm sm:text-base ${darkMode ? 'text-zinc-400' : 'text-black/60'}`}>Loading your dashboard...</p>
           </div>
         </div>
       </div>
@@ -73,19 +73,19 @@ const Dashboard = () => {
 
   if (error) {
     return (
-      <div className="p-12 max-w-7xl mx-auto">
-        <div className="flex items-center justify-center min-h-[60vh]">
-          <div className="text-center">
-            <div className={`w-16 h-16 rounded-full flex items-center justify-center mb-4 ${darkMode ? 'bg-red-500/10 text-red-400' : 'bg-red-50 text-red-600'}`}>
-              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <div className="p-4 sm:p-6 lg:p-12 max-w-7xl mx-auto">
+        <div className="flex items-center justify-center min-h-[50vh] sm:min-h-[60vh]">
+          <div className="text-center max-w-md mx-auto px-4">
+            <div className={`w-12 h-12 sm:w-16 sm:h-16 rounded-full flex items-center justify-center mb-3 sm:mb-4 mx-auto ${darkMode ? 'bg-red-500/10 text-red-400' : 'bg-red-50 text-red-600'}`}>
+              <svg className="w-6 h-6 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
               </svg>
             </div>
             <p className={`text-lg font-medium mb-2 ${darkMode ? 'text-white' : 'text-black'}`}>Unable to load dashboard</p>
-            <p className={`${darkMode ? 'text-zinc-400' : 'text-black/60'}`}>{error}</p>
+            <p className={`text-sm sm:text-base ${darkMode ? 'text-zinc-400' : 'text-black/60'} mb-4`}>{error}</p>
             <button 
               onClick={() => window.location.reload()} 
-              className="mt-4 px-6 py-2 bg-black text-white dark:bg-white dark:text-black rounded-lg hover:opacity-80 transition-opacity"
+              className="px-4 sm:px-6 py-2 bg-black text-white dark:bg-white dark:text-black rounded-lg hover:opacity-80 transition-opacity text-sm sm:text-base"
             >
               Try Again
             </button>
@@ -101,7 +101,7 @@ const Dashboard = () => {
   const upcomingLessons = dashboardData?.upcomingLessons || [];
 
   return (
-    <div className="p-4 sm:p-6 lg:p-12 lg:ml-64 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-12 max-w-7xl mx-auto">
       {/* Success Message */}
       {successMessage && (
         <div className={`mb-4 sm:mb-6 p-4 rounded-lg border ${darkMode ? 'bg-green-500/10 border-green-500/20 text-green-400' : 'bg-green-50 border-green-200 text-green-800'}`}>
@@ -115,14 +115,14 @@ const Dashboard = () => {
       )}
       
       {/* Hero Section */}
-      <div className="mb-16">
-        <div className={`inline-block px-4 py-1 rounded-full text-xs font-medium mb-6 ${darkMode ? 'bg-zinc-900 text-zinc-400' : 'bg-black/5 text-black/60'}`}>
+      <div className="mb-8 sm:mb-12 lg:mb-16">
+        <div className={`inline-block px-4 py-1 rounded-full text-xs font-medium mb-4 sm:mb-6 ${darkMode ? 'bg-zinc-900 text-zinc-400' : 'bg-black/5 text-black/60'}`}>
           AI COURSECRAFTER DASHBOARD
         </div>
-        <h1 className="text-6xl font-bold mb-4 tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
+        <h1 className="text-3xl sm:text-4xl lg:text-6xl font-bold mb-3 sm:mb-4 tracking-tight leading-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
           Welcome back, {dashboardData?.user?.name || user?.firstName || 'Learner'}
         </h1>
-        <p className={`text-xl ${darkMode ? 'text-zinc-400' : 'text-black/60'}`}>
+        <p className={`text-lg sm:text-xl ${darkMode ? 'text-zinc-400' : 'text-black/60'}`}>
           Continue your journey to mastery
         </p>
       </div>

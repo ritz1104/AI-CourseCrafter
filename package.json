@@ -11,10 +11,8 @@
     "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
     "server:dev": "cd server && npm run dev",
     "build": "cd client && npm run build",
-    "build:server": "cd server && npm install --production",
-    "install-deps": "npm install && cd server && npm install && cd ../client && npm install",
-    "render:build": "npm install && cd server && npm install && cd ../client && npm install && npm run build",
-    "render:start": "cd server && npm start"
+    "install-all": "npm install && cd server && npm install && cd ../client && npm install",
+    "build-all": "npm run install-all && npm run build"
   },
   "keywords": [
     "ai",
