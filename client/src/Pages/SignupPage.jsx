@@ -208,7 +208,11 @@ const SignupPage = () => {
               <div className="pt-2">
                 <label className="flex items-start gap-3 cursor-pointer group">
                   <div
-                    onClick={() => setAgreedToTerms(!agreedToTerms)}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setAgreedToTerms(!agreedToTerms);
+                    }}
                     className={`w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 mt-0.5 transition-all ${
                       agreedToTerms
                         ? 'bg-black border-black'
@@ -219,11 +223,17 @@ const SignupPage = () => {
                   </div>
                   <span className="text-sm text-black/70 leading-relaxed">
                     I agree to the{' '}
-                    <button className="text-black font-medium hover:underline">
+                    <button 
+                      type="button"
+                      className="text-black font-medium hover:underline"
+                    >
                       Terms & Conditions
                     </button>
                     {' '}and{' '}
-                    <button className="text-black font-medium hover:underline">
+                    <button 
+                      type="button"
+                      className="text-black font-medium hover:underline"
+                    >
                       Privacy Policy
                     </button>
                   </span>
@@ -283,7 +293,7 @@ const SignupPage = () => {
               Your Future Starts Here
             </h3>
             <p className="text-white/60 text-lg leading-relaxed">
-              Join thousands of ambitious learners mastering cutting-edge skills through AI-powered education.
+              Join thousands of ambitious learners mastering cutting edge skills through AI powered education.
             </p>
           </div>
 

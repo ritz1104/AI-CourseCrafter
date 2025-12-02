@@ -102,7 +102,7 @@ const LandingPage = () => {
               </div>
               
               <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 leading-tight tracking-tight" style={{fontFamily: 'system-ui, -apple-system'}}>
-                Master Any Skill with AI-Generated Courses
+                Master Any Skill with AI Generated Courses
               </h1>
               
               <p className="text-lg sm:text-xl text-black/60 mb-8 sm:mb-10 leading-relaxed">
@@ -333,7 +333,7 @@ const LandingPage = () => {
             Start Learning Smarter Today
           </h2>
           <p className="text-xl text-white/60 mb-10 leading-relaxed">
-            Join thousands of learners who've transformed their careers with AI-powered education
+            Join thousands of learners who've transformed their careers with AI powered education
           </p>
           <button onClick={() => navigate('/signup')} className="bg-white text-black px-10 py-5 rounded-xl font-medium text-lg hover:scale-105 active:scale-95 transition-transform inline-flex items-center gap-3 group">
             Generate Your Course Now
@@ -354,7 +354,7 @@ const LandingPage = () => {
                 <span className="text-xl font-bold">AI CourseCrafter</span>
               </div>
               <p className="text-black/60 text-sm leading-relaxed">
-                Personalized AI-powered learning for the next generation of tech professionals
+                Personalized AI powered learning for the next generation of tech professionals
               </p>
             </div>
 
