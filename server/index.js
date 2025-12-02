@@ -17,7 +17,7 @@ app.use(cors({
         process.env.CORS_ORIGIN || 'http://localhost:5174', 
         'http://localhost:5173',
         'https://ai-coursecrafter.onrender.com',
-        'https://ai-course-crafter-ap41.vercel.app',
+        'https://ai-course-crafter.vercel.app/',
         process.env.FRONTEND_URL
     ].filter(Boolean),
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
