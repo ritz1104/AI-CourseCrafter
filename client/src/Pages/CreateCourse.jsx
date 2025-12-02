@@ -396,7 +396,7 @@ const CreateCourse = () => {
                     </>
                   ) : (
                     <>
-                      <span className="text-xl">✨</span>
+                      
                       Generate with AI
                     </>
                   )}
