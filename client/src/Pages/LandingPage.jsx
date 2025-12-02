@@ -120,7 +120,7 @@ const LandingPage = () => {
                 </button>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 mt-8 sm:mt-12">
+              <div className="flex text-center flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8 mt-8 sm:mt-12">
                 <Stat value="10K+" label="Active Learners" />
                 <Stat value="500+" label="Courses" />
                 <Stat value="95%" label="Success Rate" />
